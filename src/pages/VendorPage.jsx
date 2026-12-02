@@ -31,7 +31,7 @@ function VendorMenu({ userId }) {
       return
     }
 
-    const unsubscribe = subscribeToCategory(
+    return subscribeToCategory(
       userId,
       (savedCategory) => {
         setCategory(savedCategory)
@@ -42,8 +42,6 @@ function VendorMenu({ userId }) {
         setPreferenceLoading(false)
       }
     )
-
-    return unsubscribe
   }, [userId])
 
   async function handleCategoryChange(nextCategory) {
@@ -88,6 +86,7 @@ function VendorMenu({ userId }) {
   const items = menu.map((item) => ({
     ...item,
     vendorName: vendor.name,
+    vendorOwnerUid: vendor.ownerUid ?? null,
   }))
 
   return (

@@ -93,3 +93,35 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - **One thing the AI got wrong and how I fixed it:** AI initially retained the previous client-side category filtering approach using JavaScript's `.filter()` method after retrieving all menu items from Firestore. Although this displayed the correct menu items, it did not meet the Week 6 personal feature requirement to perform filtering directly within the Firestore query.
 
   I corrected this by moving the category filtering logic into `src/services/vendors.js` and using `query(menuRef, where('category', '==', category))` when a specific category is selected. When All is selected, I use the menu collection reference without the category condition. This makes the filtering operation happen at the database query level rather than after retrieving the menu items.
+
+  ## Week 7
+
+- **Tool(s):** ChatGPT / Codex
+
+- **What I asked for:** I asked for help understanding the Week 7 requirements for role-based access control, Firestore Security Rules, vendor management and administrator approval. I asked how to extend my existing Firebase Authentication implementation to support three user roles: student, vendor and admin.
+
+  I also asked how to create user profiles in Firestore, extend `AuthProvider` to retrieve user roles, implement the `RoleRoute` component and create a reusable `useSubscription` hook for real-time Firestore listeners.
+
+  For the vendor workflow, I asked how to implement vendor applications, administrator approval, the vendor dashboard, menu management and real-time order status updates.
+
+  I also asked for help understanding Firestore Security Rules, particularly how to restrict users from changing their own roles, modifying another vendor's menu or accessing another student's orders.
+
+  For my assigned digit-1 personal feature, I asked how to allow vendors to assign categories to menu items through the dashboard while restricting students from modifying the category field.
+
+- **What I kept, changed or rejected, and why:** I kept the existing Firebase Authentication and Firestore services architecture from Weeks 5 and 6. I extended the authentication context to include user profiles and roles stored in the `users/{uid}` collection.
+
+  I kept the `RoleRoute` approach to control access to the vendor dashboard and administrator page. However, I also used Firestore Security Rules because hiding buttons or restricting React routes alone does not provide database-level security.
+
+  I kept the reusable `useSubscription` hook to handle real-time data subscriptions and listener cleanup. I used the vendor ownership field `ownerUid` to associate EAQ Restaurant with its vendor account and `vendorOwnerUid` to associate orders with their respective vendor.
+
+  I implemented the vendor dashboard with incoming orders, order status controls, menu item availability, item deletion and a form for adding new menu items. I retained my existing restaurant data, category filtering functionality and CampusEats interface.
+
+  For my personal feature, I included the category field in the vendor dashboard's menu form and used Firestore Security Rules to restrict unauthorized menu modifications.
+
+  I also used ChatGPT to review my Week 7 reflection answers and guide me through the Firebase Rules Playground. I tested an allowed order read, a denied menu price update and a denied menu category update. I captured the results and the EAQ Restaurant vendor dashboard as evidence for my M2 report.
+
+- **One thing the AI got wrong and how I fixed it:** During the Rules Playground testing, AI initially assumed that the Firebase UID taken from my order document would be suitable for testing student-level restrictions. However, the first simulated menu price update returned “Simulated write allowed” instead of the expected denied result.
+
+  I learned that having a valid Firebase UID does not necessarily mean that the account has the correct permissions for a particular security test. I reviewed the authentication and permission requirements and repeated the menu price update simulation until it returned “Simulated write denied”.
+
+  I then repeated the test using the `category` field with the value `Noodles`, which also returned “Simulated write denied”. This helped me understand the importance of testing security rules using the appropriate user identity and permissions instead of relying only on the application's interface.

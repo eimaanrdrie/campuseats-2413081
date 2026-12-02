@@ -40,8 +40,9 @@ export default function MenuList({
               type="button"
               className="btn"
               onClick={() => addToCart(item)}
+              disabled={item.available === false}
             >
-              Add to cart
+              {item.available === false ? 'Unavailable' : 'Add to cart'}
             </button>
           </article>
         ))}

@@ -28,3 +28,28 @@ My assigned personal feature is filtering menu items by category. Menu items are
 
 query(menuRef, where('category', '==', category))
 
+
+
+## Week 7
+
+### 1. Explain one rule from firestore.rules.
+
+The following rule controls who can modify menu items in Firestore:
+
+```js
+match /menu/{itemId} {
+  allow read: if true;
+  allow write: if isAdmin() || (signedIn() &&
+    vendorOwner(vendorId) == request.auth.uid);
+}
+```
+
+The `match /menu/{itemId}` line identifies the menu documents belonging to a vendor. The `allow read: if true` condition allows everyone, including guests, to view menu items. The `isAdmin()` condition allows administrators to modify menu items. The `signedIn()` condition checks whether the user is authenticated. The `vendorOwner(vendorId) == request.auth.uid` condition checks whether the signed-in user owns the restaurant. If a student or another vendor attempts to modify a menu item belonging to a restaurant they do not own, Firestore denies the request.
+
+### 2. Who can read and write each Firestore collection?
+
+For the `users` collection, users can read and update their own profiles, but only administrators can change their roles or delete profiles. New users can create their own profiles with the default student role. For the `vendors` collection, everyone can read approved restaurants, while administrators and restaurant owners can also read the relevant unapproved restaurants. Restaurant owners can update their own restaurant information but cannot change its approval status or ownership, while administrators can manage all vendor documents. For the `menu` subcollection, everyone can read menu items, but only the restaurant owner or an administrator can add, update or delete them. For the `orders` collection, students can read their own orders, vendors can read orders belonging to their restaurants, and administrators can read all orders. Students can create their own orders with the initial Received status and can only change the pickup time or cancel an order while it is still Received. Vendors can update only the status field of orders belonging to their restaurants.
+
+### 3. Why is hiding vendor buttons in React not enough?
+
+Hiding vendor buttons in React only controls what users can see on the interface. A student could still open the browser developer tools and attempt to call Firestore functions such as `updateDoc()` directly without using the buttons. The `RoleRoute` component controls access to role-specific pages but does not provide database-level security. Firestore Security Rules provide the actual protection by checking authentication, ownership and access conditions for every database request. For example, when a student attempts to change a menu item's price or category, Firestore checks whether the student owns the restaurant or is an administrator. If neither condition is satisfied, Firestore rejects the request with a `permission-denied` error. This protects the database even when someone attempts to bypass the React interface.

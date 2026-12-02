@@ -8,7 +8,7 @@ function navClass({ isActive }) {
 
 export default function Header() {
   const { count } = useCart()
-  const { user, logout } = useAuth()
+  const { user, profile, role, logout } = useAuth()
   const navigate = useNavigate()
 
   async function handleLogout() {
@@ -37,10 +37,29 @@ export default function Header() {
           Orders
         </NavLink>
 
+        {role === 'vendor' && (
+          <NavLink className={navClass} to="/dashboard">
+            Dashboard
+          </NavLink>
+        )}
+
+        {role === 'admin' && (
+          <NavLink className={navClass} to="/admin">
+            Admin
+          </NavLink>
+        )}
+
+        {role === 'student' && (
+          <NavLink className={navClass} to="/become-vendor">
+            Sell food
+          </NavLink>
+        )}
+
         {user ? (
           <>
             <span className="user-name">
-              Hi, {user.displayName || user.email}
+              Hi, {profile?.name || user.displayName || user.email}
+              {role && ` (${role})`}
             </span>
 
             <button type="button" className="link" onClick={handleLogout}>
