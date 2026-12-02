@@ -145,5 +145,71 @@
       }
 
     ]
+  },
+  {
+    "id": "campus-central-cafe",
+    "name": "Campus Central Cafe",
+    "location": "Student Centre, Ground Floor",
+    "openHours": "8:00 am - 8:00 pm",
+    "isOpen": true,
+    "menu": [
+      {
+        "id": "central-rice-1",
+        "name": "Nasi Ayam",
+        "price": 8,
+        "category": "Rice",
+        "popular": true,
+        "available": true
+      },
+      {
+        "id": "central-noodles-1",
+        "name": "Char Kuey Teow",
+        "price": 7,
+        "category": "Noodles",
+        "popular": false,
+        "available": true
+      },
+      {
+        "id": "central-drinks-1",
+        "name": "Iced Chocolate",
+        "price": 4,
+        "category": "Drinks",
+        "popular": false,
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": "mahallah-bilal-kitchen",
+    "name": "Mahallah Bilal Kitchen",
+    "location": "Mahallah Bilal, Block A",
+    "openHours": "7:30 am - 9:30 pm",
+    "isOpen": true,
+    "menu": [
+      {
+        "id": "bilal-rice-1",
+        "name": "Nasi Goreng Cina",
+        "price": 6.5,
+        "category": "Rice",
+        "popular": true,
+        "available": true
+      },
+      {
+        "id": "bilal-noodles-1",
+        "name": "Mee Hoon Soup",
+        "price": 6,
+        "category": "Noodles",
+        "popular": false,
+        "available": true
+      },
+      {
+        "id": "bilal-drinks-1",
+        "name": "Sirap Limau",
+        "price": 2.5,
+        "category": "Drinks",
+        "popular": false,
+        "available": true
+      }
+    ]
   }
 ]
