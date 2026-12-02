@@ -1,0 +1,92 @@
+import {
+  collection,
+  deleteDoc,
+  doc,
+  onSnapshot,
+  query,
+  serverTimestamp,
+  updateDoc,
+  where,
+  writeBatch,
+} from 'firebase/firestore'
+import { db } from '../firebase'
+
+export async function placeOrders(user, cart, details) {
+  const byVendor = new Map()
+
+  for (const line of cart) {
+    const vendorId = line.item.vendorId
+
+    if (!vendorId) {
+      throw new Error(
+        'An old cart item has no vendor. Remove it and add it again.'
+      )
+    }
+
+    const lines = byVendor.get(vendorId) ?? []
+    byVendor.set(vendorId, [...lines, line])
+  }
+
+  const batch = writeBatch(db)
+
+  for (const [vendorId, lines] of byVendor) {
+    const orderRef = doc(collection(db, 'orders'))
+
+    batch.set(orderRef, {
+      studentUid: user.uid,
+      studentName: details.name,
+      mahallah: details.mahallah,
+      pickupTime: details.pickupTime,
+      vendorId,
+      vendorName: lines[0].item.vendorName,
+      items: lines.map(({ item, qty }) => ({
+        itemId: item.id,
+        name: item.name,
+        price: item.price,
+        qty,
+      })),
+      total: lines.reduce(
+        (sum, { item, qty }) => sum + item.price * qty,
+        0
+      ),
+      status: 'Received',
+      createdAt: serverTimestamp(),
+    })
+  }
+
+  await batch.commit()
+}
+
+export function subscribeToMyOrders(uid, onData, onError) {
+  const ordersQuery = query(
+    collection(db, 'orders'),
+    where('studentUid', '==', uid)
+  )
+
+  return onSnapshot(
+    ordersQuery,
+    (snapshot) => {
+      const orders = snapshot.docs.map((item) => ({
+        ...item.data(),
+        id: item.id,
+      }))
+
+      orders.sort(
+        (a, b) =>
+          (b.createdAt?.toMillis?.() ?? Date.now()) -
+          (a.createdAt?.toMillis?.() ?? Date.now())
+      )
+
+      onData(orders)
+    },
+    onError
+  )
+}
+
+export function changePickupTime(orderId, pickupTime) {
+  return updateDoc(doc(db, 'orders', orderId), { pickupTime })
+}
+
+export function cancelOrder(orderId) {
+  return deleteDoc(doc(db, 'orders', orderId))
+}

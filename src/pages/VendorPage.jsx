@@ -1,85 +1,109 @@
-import { useParams, useSearchParams } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router'
 import MenuList from '../components/MenuList'
 import { ErrorMessage, Loading } from '../components/Status'
 import { useAuth } from '../hooks/useAuth'
-import useLocalStorage from '../hooks/useLocalStorage'
-import useVendors from '../hooks/useVendors'
+import { useVendor } from '../hooks/useVendor'
+import {
+  saveCategory,
+  subscribeToCategory,
+} from '../services/vendors'
 
 export default function VendorPage() {
-  const { user, loading: authLoading } = useAuth()
-
-  if (authLoading) {
-    return <Loading />
-  }
-
-  return (
-    <VendorMenu
-      key={user?.uid ?? 'guest'}
-      userId={user?.uid}
-    />
-  )
-}
-
-function VendorMenu({ userId }) {
-  const { id } = useParams()
-  const [searchParams, setSearchParams] = useSearchParams()
-  const { vendors, loading, error, reload } = useVendors()
-
-  const [savedCategory, setSavedCategory] = useLocalStorage(
-    userId ? `ce-category-${userId}` : 'ce-category-guest',
-    'All'
-  )
+  const { user, loading } = useAuth()
 
   if (loading) {
     return <Loading />
   }
 
-  if (error) {
-    return <ErrorMessage message={error} onRetry={reload} />
+  return <VendorMenu key={user?.uid ?? 'guest'} userId={user?.uid} />
+}
+
+function VendorMenu({ userId }) {
+  const { id } = useParams()
+  const [category, setCategory] = useState('All')
+  const [preferenceLoading, setPreferenceLoading] = useState(Boolean(userId))
+  const [preferenceError, setPreferenceError] = useState('')
+  const { vendor, allItems, menu, loading, error } = useVendor(id, category)
+
+  useEffect(() => {
+    if (!userId) {
+      return
+    }
+
+    const unsubscribe = subscribeToCategory(
+      userId,
+      (savedCategory) => {
+        setCategory(savedCategory)
+        setPreferenceLoading(false)
+      },
+      (err) => {
+        setPreferenceError(err.message)
+        setPreferenceLoading(false)
+      }
+    )
+
+    return unsubscribe
+  }, [userId])
+
+  async function handleCategoryChange(nextCategory) {
+    setCategory(nextCategory)
+    setPreferenceError('')
+
+    if (userId) {
+      try {
+        await saveCategory(userId, nextCategory)
+      } catch (err) {
+        setPreferenceError(`Could not save your category: ${err.message}`)
+      }
+    }
   }
 
-  const vendor = vendors.find((currentVendor) => currentVendor.id === id)
+  if (loading || preferenceLoading) {
+    return <Loading />
+  }
+
+  if (error) {
+    return (
+      <ErrorMessage
+        message={error}
+        onRetry={() => window.location.reload()}
+      />
+    )
+  }
 
   if (!vendor) {
-    return <h2>Vendor not found</h2>
+    return (
+      <p>
+        Vendor not found. <Link to="/">Back to vendors</Link>
+      </p>
+    )
   }
 
   const categories = [
     'All',
-    ...new Set(vendor.menu.map((item) => item.category)),
+    ...new Set(allItems.map((item) => item.category)),
   ]
 
-  const requestedCategory = userId
-    ? savedCategory
-    : searchParams.get('cat') || 'All'
-
-  const activeCategory = categories.includes(requestedCategory)
-    ? requestedCategory
-    : 'All'
-
-  function handleCategoryChange(category) {
-    if (userId) {
-      setSavedCategory(category)
-    }
-
-    const nextSearchParams = new URLSearchParams(searchParams)
-
-    if (category === 'All') {
-      nextSearchParams.delete('cat')
-    } else {
-      nextSearchParams.set('cat', category)
-    }
-
-    setSearchParams(nextSearchParams)
-  }
+  const items = menu.map((item) => ({
+    ...item,
+    vendorName: vendor.name,
+  }))
 
   return (
     <section>
-      <h2 className="section-title">Menu: {vendor.name}</h2>
+      <p><Link to="/">← All vendors</Link></p>
+      <h2 className="section-title">{vendor.name}</h2>
+      <p className="muted">{vendor.location} · {vendor.openHours}</p>
+
+      {preferenceError && (
+        <p className="field-error" role="alert">{preferenceError}</p>
+      )}
 
       <MenuList
-        items={vendor.menu}
-        activeCategory={activeCategory}
+        items={items}
+        categories={categories}
+        activeCategory={category}
         onCategoryChange={handleCategoryChange}
       />
     </section>

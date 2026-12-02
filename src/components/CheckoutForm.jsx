@@ -8,10 +8,9 @@ const MAHALLAHS = [
   'Bilal',
   'Hafsa',
   'Uthman',
-  'Zubair'
+  'Zubair',
 ]
 
-// A plain function: values in, errors object out. Empty object = valid.
 function validate(values) {
   const errors = {}
 
@@ -34,11 +33,15 @@ function validate(values) {
   return errors
 }
 
-function CheckoutForm({ onPlaceOrder }) {
+export default function CheckoutForm({
+  defaultName = '',
+  onPlaceOrder,
+  busy = false,
+}) {
   const [values, setValues] = useState({
-    name: '',
+    name: defaultName,
     mahallah: '',
-    pickupTime: ''
+    pickupTime: '',
   })
 
   const [errors, setErrors] = useState({})
@@ -48,7 +51,7 @@ function CheckoutForm({ onPlaceOrder }) {
 
     setValues((previousValues) => ({
       ...previousValues,
-      [name]: value
+      [name]: value,
     }))
   }
 
@@ -58,7 +61,7 @@ function CheckoutForm({ onPlaceOrder }) {
     const found = validate(values)
     setErrors(found)
 
-    if (Object.keys(found).length === 0) {
+    if (Object.keys(found).length === 0 && !busy) {
       onPlaceOrder(values)
     }
   }
@@ -106,11 +109,9 @@ function CheckoutForm({ onPlaceOrder }) {
         <p className="field-error">{errors.pickupTime}</p>
       )}
 
-      <button className="btn" type="submit">
-        Place order
+      <button className="btn" type="submit" disabled={busy}>
+        {busy ? 'Placing order…' : 'Place order'}
       </button>
     </form>
   )
 }
-
-export default CheckoutForm

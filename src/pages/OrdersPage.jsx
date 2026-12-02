@@ -1,7 +1,23 @@
-import useCart from '../hooks/useCart'
+import OrderActions from '../components/OrderActions'
+import OrderStatus from '../components/OrderStatus'
+import { ErrorMessage, Loading } from '../components/Status'
+import { useMyOrders } from '../hooks/useMyOrders'
 
 export default function OrdersPage() {
-  const { orders } = useCart()
+  const { orders, loading, error } = useMyOrders()
+
+  if (loading) {
+    return <Loading />
+  }
+
+  if (error) {
+    return (
+      <ErrorMessage
+        message={error}
+        onRetry={() => window.location.reload()}
+      />
+    )
+  }
 
   if (orders.length === 0) {
     return (
@@ -18,12 +34,29 @@ export default function OrdersPage() {
 
       <ul className="order-list">
         {orders.map((order) => (
-          <li className="card" key={order.id}>
-            <h3>Order #{order.id}</h3>
-            <p>Name: {order.name}</p>
-            <p>Mahallah: {order.mahallah}</p>
-            <p>Pickup time: {order.pickupTime}</p>
-            <p>Total: RM {order.total.toFixed(2)}</p>
+          <li key={order.id} className="card">
+            <p className="cart-name">
+              {order.vendorName} · pickup {order.pickupTime}
+            </p>
+
+            <p className="muted">
+              {order.items.map((item) => `${item.qty}× ${item.name}`).join(', ')}
+            </p>
+
+            <p className="muted">
+              Placed{' '}
+              {order.createdAt
+                ? order.createdAt.toDate().toLocaleString('en-MY')
+                : 'just now'}
+            </p>
+
+            <p className="price">RM {order.total.toFixed(2)}</p>
+
+            <OrderStatus status={order.status} />
+
+            {order.status === 'Received' && (
+              <OrderActions order={order} />
+            )}
           </li>
         ))}
       </ul>

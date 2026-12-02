@@ -64,3 +64,32 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - **One thing the AI got wrong and how I fixed it:** AI initially suggested using a single local storage key, `ce-category`, to save the selected menu category. However, this would cause different users on the same browser to share the same category preference, which does not meet the Week 5 personal feature requirements.
 
   I corrected this by including the authenticated user's Firebase UID in the storage key using `ce-category-${user.uid}`. I also changed the logic so that unauthenticated users use the default category, “All”, without saving their preferences. This allows each registered user to maintain their own category preference independently, including after refreshing the page or switching accounts.
+
+
+## Week 6
+
+- **Tool(s):** ChatGPT / Codex
+
+- **What I asked for:** I asked for help understanding the Week 6 Cloud Firestore requirements and migrating my existing CampusEats application from local JSON data and localStorage to a cloud database. I asked how to structure Firestore collections, documents and subcollections for vendors, menu items and orders.
+
+  I also asked how to create a services layer using `src/services/vendors.js` and `src/services/orders.js` to separate Firestore operations from React components. This included seeding existing restaurant and menu data from `vendors.json`, implementing real-time listeners using `onSnapshot()`, and completing the five TODOs in the lab sheet.
+
+  For order management, I asked how to group cart items by vendor, create multiple orders using `writeBatch()`, retrieve orders belonging to the signed-in student, display live order status updates, change pickup times and cancel orders.
+
+  For my assigned digit-1 personal feature, I asked how to migrate my existing category filter from client-side JavaScript filtering to Firestore queries using `where('category', '==', category)`.
+
+- **What I kept, changed or rejected, and why:** I kept the services layer approach because it separates database operations from UI components and makes the code easier to maintain. I used `seedDemoData()` to transfer my existing EAQ Restaurant and other vendor data into Firestore while preserving their original document IDs.
+
+  I replaced the previous `fetch()` approach in `useVendors` with `onSnapshot()` and introduced `useVendor` to subscribe to individual vendor documents and their menu subcollections. I kept the unsubscribe cleanup functions inside `useEffect` to stop unnecessary listeners when components unmount.
+
+  I kept the cart in localStorage but moved placed orders to the Firestore `orders` collection, as required by the lab. I used `writeBatch()` to create one order per vendor and `serverTimestamp()` to record the order creation time. I also used `useMyOrders` to retrieve the authenticated student's orders by matching their Firebase UID with the `studentUid` field.
+
+  I implemented the order status tracker using the four stages: Received, Preparing, Ready and Collected. I kept the change pickup time and cancel order actions available only when the order status is Received. I used the existing Firestore listeners to update the Orders page automatically instead of manually updating the orders state after each operation.
+
+  For my personal feature, I replaced client-side category filtering with a Firestore query using `query(menuRef, where('category', '==', category))`. When the user selects All, the query runs without the `where()` condition. I preserved my existing category buttons, restaurant information and CampusEats design.
+
+  I also used ChatGPT to review my Week 6 reflection answers and check the three required M2 screenshots against the lab requirements.
+
+- **One thing the AI got wrong and how I fixed it:** AI initially retained the previous client-side category filtering approach using JavaScript's `.filter()` method after retrieving all menu items from Firestore. Although this displayed the correct menu items, it did not meet the Week 6 personal feature requirement to perform filtering directly within the Firestore query.
+
+  I corrected this by moving the category filtering logic into `src/services/vendors.js` and using `query(menuRef, where('category', '==', category))` when a specific category is selected. When All is selected, I use the menu collection reference without the category condition. This makes the filtering operation happen at the database query level rather than after retrieving the menu items.

@@ -1,7 +1,10 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import CartItem from '../components/CartItem'
 import CheckoutForm from '../components/CheckoutForm'
+import { useAuth } from '../hooks/useAuth'
 import useCart from '../hooks/useCart'
+import { placeOrders } from '../services/orders'
 
 export default function CartPage() {
   const {
@@ -9,14 +12,27 @@ export default function CartPage() {
     total,
     changeQty,
     removeFromCart,
-    placeOrder
+    clearCart,
   } = useCart()
 
+  const { user } = useAuth()
   const navigate = useNavigate()
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
 
-  function handlePlaceOrder(details) {
-    placeOrder(details)
-    navigate('/orders')
+  async function handlePlaceOrder(details) {
+    setError('')
+    setBusy(true)
+
+    try {
+      await placeOrders(user, cart, details)
+      clearCart()
+      navigate('/orders')
+    } catch (err) {
+      setError(`Could not place the order: ${err.message}`)
+    } finally {
+      setBusy(false)
+    }
   }
 
   if (cart.length === 0) {
@@ -36,7 +52,7 @@ export default function CartPage() {
         <ul className="cart-list">
           {cart.map((line) => (
             <CartItem
-              key={line.item.id}
+              key={`${line.item.vendorId}-${line.item.id}`}
               line={line}
               onChangeQty={changeQty}
               onRemove={removeFromCart}
@@ -48,7 +64,13 @@ export default function CartPage() {
       </div>
 
       <aside className="card">
-        <CheckoutForm onPlaceOrder={handlePlaceOrder} />
+        {error && <p className="field-error" role="alert">{error}</p>}
+
+        <CheckoutForm
+          defaultName={user?.displayName ?? ''}
+          onPlaceOrder={handlePlaceOrder}
+          busy={busy}
+        />
       </aside>
     </section>
   )

@@ -2,17 +2,11 @@ import useCart from '../hooks/useCart'
 
 export default function MenuList({
   items,
+  categories,
   activeCategory,
-  onCategoryChange
+  onCategoryChange,
 }) {
   const { addToCart } = useCart()
-
-  const categories = ['All', ...new Set(items.map((item) => item.category))]
-
-  const filteredItems =
-    activeCategory === 'All'
-      ? items
-      : items.filter((item) => item.category === activeCategory)
 
   return (
     <>
@@ -34,7 +28,7 @@ export default function MenuList({
       </div>
 
       <div className="menu-list">
-        {filteredItems.map((item) => (
+        {items.map((item) => (
           <article className="card" key={item.id}>
             <h3>{item.name}</h3>
             <p>{item.category}</p>
@@ -52,6 +46,8 @@ export default function MenuList({
           </article>
         ))}
       </div>
+
+      {items.length === 0 && <p>No items in this category.</p>}
     </>
   )
 }

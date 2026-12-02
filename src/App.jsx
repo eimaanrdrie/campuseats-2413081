@@ -13,6 +13,7 @@ import CartPage from './pages/CartPage'
 import OrdersPage from './pages/OrdersPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
+import SeedPage from './pages/SeedPage'
 import NotFoundPage from './pages/NotFoundPage'
 
 export default function App() {
@@ -26,6 +27,10 @@ export default function App() {
               <Route path="vendor/:id" element={<VendorPage />} />
               <Route path="login" element={<LoginPage />} />
               <Route path="register" element={<RegisterPage />} />
+
+              {import.meta.env.DEV && (
+                <Route path="seed" element={<SeedPage />} />
+              )}
 
               <Route element={<ProtectedRoute />}>
                 <Route path="cart" element={<CartPage />} />
