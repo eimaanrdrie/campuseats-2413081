@@ -1,6 +1,8 @@
+import { Suspense } from 'react'
 import { Outlet } from 'react-router'
 import Header from './Header'
 import Footer from './Footer'
+import { Loading } from './Status'
 
 export default function Layout() {
   return (
@@ -8,7 +10,9 @@ export default function Layout() {
       <Header />
 
       <main className="container">
-        <Outlet />
+        <Suspense fallback={<Loading />}>
+          <Outlet />
+        </Suspense>
       </main>
 
       <Footer />

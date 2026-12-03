@@ -1,4 +1,7 @@
+import { useMemo } from 'react'
+import { filterByCategory } from '../features'
 import useCart from '../hooks/useCart'
+import MenuItemCard from './MenuItemCard'
 
 export default function MenuList({
   items,
@@ -7,6 +10,11 @@ export default function MenuList({
   onCategoryChange,
 }) {
   const { addToCart } = useCart()
+
+  const filteredItems = useMemo(
+    () => filterByCategory(items, activeCategory),
+    [items, activeCategory]
+  )
 
   return (
     <>
@@ -28,27 +36,12 @@ export default function MenuList({
       </div>
 
       <div className="menu-list">
-        {items.map((item) => (
-          <article className="card" key={item.id}>
-            <h3>{item.name}</h3>
-            <p>{item.category}</p>
-            <p>RM {item.price.toFixed(2)}</p>
-
-            {item.popular && <p className="popular">Popular</p>}
-
-            <button
-              type="button"
-              className="btn"
-              onClick={() => addToCart(item)}
-              disabled={item.available === false}
-            >
-              {item.available === false ? 'Unavailable' : 'Add to cart'}
-            </button>
-          </article>
+        {filteredItems.map((item) => (
+          <MenuItemCard key={item.id} item={item} onAdd={addToCart} />
         ))}
       </div>
 
-      {items.length === 0 && <p>No items in this category.</p>}
+      {filteredItems.length === 0 && <p>No items in this category.</p>}
     </>
   )
 }

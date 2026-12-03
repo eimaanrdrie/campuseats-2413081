@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 export default function useLocalStorage(key, initialValue) {
   const [storedValue, setStoredValue] = useState(() => {
@@ -10,18 +10,17 @@ export default function useLocalStorage(key, initialValue) {
     }
   })
 
-  function setValue(value) {
-    const valueToStore =
-      value instanceof Function ? value(storedValue) : value
-
-    setStoredValue(valueToStore)
-
+  useEffect(() => {
     try {
-      localStorage.setItem(key, JSON.stringify(valueToStore))
+      localStorage.setItem(key, JSON.stringify(storedValue))
     } catch {
-      // The app still works even if browser storage is unavailable.
+      // The app continues to work if browser storage is unavailable.
     }
-  }
+  }, [key, storedValue])
+
+  const setValue = useCallback((value) => {
+    setStoredValue(value)
+  }, [])
 
   return [storedValue, setValue]
 }

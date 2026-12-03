@@ -1,3 +1,4 @@
+import { lazy } from 'react'
 import {
   BrowserRouter,
   Route,
@@ -15,10 +16,11 @@ import OrdersPage from './pages/OrdersPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import BecomeVendorPage from './pages/BecomeVendorPage'
-import DashboardPage from './pages/DashboardPage'
-import AdminPage from './pages/AdminPage'
-import SeedPage from './pages/SeedPage'
 import NotFoundPage from './pages/NotFoundPage'
+
+const DashboardPage = lazy(() => import('./pages/DashboardPage'))
+const AdminPage = lazy(() => import('./pages/AdminPage'))
+const SeedPage = lazy(() => import('./pages/SeedPage'))
 
 export default function App() {
   return (
